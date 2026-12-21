@@ -917,7 +917,7 @@
       </div>
     </div>
     <div style="display:flex; align-items:center; gap:18px;">
-      <span style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:#FFFFFF; opacity:0.55; letter-spacing:0.05em; background:rgba(255,255,255,0.08); padding:3px 8px; border-radius:4px;">v030</span>
+      <span style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:#FFFFFF; opacity:0.55; letter-spacing:0.05em; background:rgba(255,255,255,0.08); padding:3px 8px; border-radius:4px;">v031</span>
       <span class="conn-status" id="conn-status-pill" title="Comprobando sincronización…"><span class="conn-dot" id="conn-dot"></span><span id="conn-text">Comprobando…</span><span class="sync-count" id="sync-count"></span></span>
       <button class="welcome-reopen-btn" id="update-check-btn" onclick="buscarActualizacion()" title="Buscar una versión nueva de la app">
         <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
@@ -3108,7 +3108,7 @@ const SELLO_ASOCIACION_B64 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAL0A
   infoY = writeBlock(ASOCIACION_INSCRIPCION, infoBoxX + 12, infoY, { maxWidth: infoBoxW - 24, lineHeight: 11 });
   writeBlock(ASOCIACION_WEB_EMAIL, infoBoxX + 12, infoY, { maxWidth: infoBoxW - 24, lineHeight: 11 });
 
-  let y = 40 + escudoH + 45;
+  let y = 40 + escudoH + 36;
 
   // ---- FACTURA Nº / FECHA, dos campos en línea ----
   const numBoxW = 220, numBoxH = 26;
@@ -3126,7 +3126,7 @@ const SELLO_ASOCIACION_B64 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAL0A
   doc.setFont('helvetica', 'normal'); doc.setTextColor(...TINTA); doc.setFontSize(11);
   doc.text(formatDate(fecha), fechaBoxX + 70, y + 17);
 
-  y += numBoxH + 22;
+  y += numBoxH + 16;
 
   // ---- DATOS DEL DEUDOR, recuadro redondeado que se ajusta al contenido ----
   doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5); doc.setTextColor(...GRANATE);
@@ -3164,7 +3164,7 @@ const SELLO_ASOCIACION_B64 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAL0A
   deudorY = writeBlock(patrocinador.direccion, MARGIN + 14, deudorY, { maxWidth: anchoTextoDeudor, lineHeight: 12 });
   writeBlock(patrocinador.email, MARGIN + 14, deudorY, { maxWidth: anchoTextoDeudor, lineHeight: 12 });
 
-  y += deudorBoxH + 26;
+  y += deudorBoxH + 18;
 
   // ---- TABLA: DESCRIPCIÓN DEL SERVICIO / CANTIDAD / PRECIO / TOTAL ----
   // Cualquier número de líneas; si no caben, continúan en otra página.
@@ -3174,58 +3174,65 @@ const SELLO_ASOCIACION_B64 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAL0A
     doc.text('CANTIDAD', MARGIN + 300, y, { align: 'center' });
     doc.text('PRECIO', MARGIN + 380, y, { align: 'center' });
     doc.text('TOTAL', MARGIN + CONTENT_W - 30, y, { align: 'center' });
-    y += 10;
+    y += 8;
   }
   cabeceraTabla();
   const todasLineas = lineasDeFactura(data);
-
   const totalColX = MARGIN + 430;
   const totalColW = CONTENT_W - 430;
-  const filaSuperiorH = 26;
-  let filaHMax = filaSuperiorH; // altura de la fila más alta (para alinear totales)
 
-  todasLineas.forEach((linea, idx) => {
+  // Celda compacta de la tabla y de los totales (radio menor que los recuadros grandes)
+  function celda(x, cy, w, h){
+    doc.setDrawColor(...GRANATE_SUAVE); doc.setLineWidth(0.7);
+    doc.roundedRect(x, cy, w, h, 5, 5);
+  }
+
+  todasLineas.forEach(linea => {
     const conceptoTexto = linea.concepto + (linea.conceptoOtro ? ` — ${linea.conceptoOtro}` : '');
-    const descLines = doc.splitTextToSize(conceptoTexto, 250);
-    const filaH = Math.max(descLines.length * 12 + 14, filaSuperiorH);
-    if(idx === 0) filaHMax = filaH;
-    if(y + filaH > 790){ doc.addPage(); y = 60; cabeceraTabla(); }
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
+    const descLines = doc.splitTextToSize(conceptoTexto, 244);
+    const filaH = 20 + (descLines.length - 1) * 10.5;
+    if(y + filaH > 790){ doc.addPage(); y = 50; cabeceraTabla(); }
+    const centro = y + filaH / 2 + 3;
 
-    // Campo descripción (ancho)
-    campo(MARGIN, y, 260, filaH);
-    doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(...TINTA);
-    doc.text(descLines, MARGIN + 10, y + 16);
-
-    // Cantidad (siempre 1)
-    campo(MARGIN + 270, y, 60, filaSuperiorH);
-    doc.setFontSize(9.5);
-    doc.text(linea.cantidad.toLocaleString('es-ES'), MARGIN + 300, y + filaSuperiorH / 2 + 3, { align: 'center' });
-
-    // Precio unitario
-    campo(MARGIN + 340, y, 80, filaSuperiorH);
-    doc.text(`${formatCurrency(linea.precio)} €`, MARGIN + 380, y + filaSuperiorH / 2 + 3, { align: 'center' });
-
-    // Total de la línea
-    campo(totalColX, y, totalColW, filaSuperiorH);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(...TINTA);
+    celda(MARGIN, y, 260, filaH);
+    doc.text(descLines, MARGIN + 8, y + 13);
+    celda(MARGIN + 270, y, 60, filaH);
+    doc.text(linea.cantidad.toLocaleString('es-ES'), MARGIN + 300, centro, { align: 'center' });
+    celda(MARGIN + 340, y, 80, filaH);
+    doc.text(`${formatCurrency(linea.precio)} €`, MARGIN + 380, centro, { align: 'center' });
+    celda(totalColX, y, totalColW, filaH);
     doc.setFont('helvetica', 'bold');
-    doc.text(`${formatCurrency(linea.importe)} €`, totalColX + totalColW / 2, y + filaSuperiorH / 2 + 3, { align: 'center' });
+    doc.text(`${formatCurrency(linea.importe)} €`, totalColX + totalColW / 2, centro, { align: 'center' });
 
-    y += Math.max(filaH, filaSuperiorH) + 6;
+    y += filaH + 3;
   });
 
-  y += 8; // espacio extra antes de los totales
+  // ---- CIERRE: forma de pago y exención a la izquierda, totales a la derecha ----
+  // Totales, notas y firma van juntos: solo si no caben pasan a otra página.
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5);
+  const altoNotas = doc.splitTextToSize(notas || 'Gracias', CONTENT_W).length * 11;
+  const exLines = textoExencion ? doc.splitTextToSize(textoExencion, 240) : [];
+  if(y + 180 + altoNotas > 800){ doc.addPage(); y = 50; }
+  y += 5;
 
-  // ---- BLOQUE DE TOTALES: BASE IMPONIBLE / EXENTO / TOTAL ----
-  // Se alinea exactamente con la columna "Cantidad" de la fila de arriba
-  // (mismo borde izquierdo, mismo borde derecho que Cantidad+Precio+Total
-  // juntas), para que ambos bloques queden ordenados en vertical.
+  const izqW = 260;
+  celda(MARGIN, y, izqW, 34);
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(7.5); doc.setTextColor(...GRIS_TEXTO);
+  doc.text('FORMA DE PAGO · TRANSFERENCIA BANCARIA', MARGIN + izqW / 2, y + 13, { align: 'center' });
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5); doc.setTextColor(...TINTA);
+  doc.text(ASOCIACION_IBAN, MARGIN + izqW / 2, y + 27, { align: 'center' });
+  let yIzq = y + 34;
+  if(exLines.length){
+    doc.setFont('helvetica', 'italic'); doc.setFontSize(8); doc.setTextColor(...GRIS_TEXTO);
+    doc.text(exLines, MARGIN + 4, yIzq + 13);
+    yIzq += 13 + exLines.length * 10;
+  }
+
   const totBoxX = MARGIN + 270;
   const totBoxW = CONTENT_W - 270;
-  const totBoxH = 26;
-  // Totales, forma de pago, notas y firma van juntos: si no caben, página nueva
-  doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
-  const altoNotas = doc.splitTextToSize(notas || 'Gracias', CONTENT_W).length * 12;
-  if(y + 270 + (textoExencion ? 48 : 0) + altoNotas > 795){ doc.addPage(); y = 60; }
+  const totBoxH = 22;
   let yTotales = y;
   // La base imponible es la suma de todas las líneas de la factura
   const importeTotal = todasLineas.reduce((s, l) => s + (l.importe || 0), 0);
@@ -3235,37 +3242,15 @@ const SELLO_ASOCIACION_B64 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAL0A
     { label: 'TOTAL', valor: `${formatCurrency(total)} €`, destacado: true }
   ];
   filas.forEach(fila => {
-    campo(totBoxX, yTotales, totBoxW, totBoxH);
-    doc.setFont('helvetica', 'bold'); doc.setFontSize(fila.destacado ? 10.5 : 9);
+    celda(totBoxX, yTotales, totBoxW, totBoxH);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(fila.destacado ? 10.5 : 8.5);
     doc.setTextColor(...(fila.destacado ? GRANATE : TINTA));
-    doc.text(fila.label, totBoxX + 12, yTotales + 17);
-    doc.text(fila.valor, totBoxX + totBoxW - 12, yTotales + 17, { align: 'right' });
-    yTotales += totBoxH + 8;
+    doc.text(fila.label, totBoxX + 10, yTotales + 14.5);
+    doc.text(fila.valor, totBoxX + totBoxW - 10, yTotales + 14.5, { align: 'right' });
+    yTotales += totBoxH + 3;
   });
 
-  // El resto del documento arranca por debajo del bloque que haya quedado
-  // más alto: la descripción (si ocupa varias líneas) o el bloque de
-  // totales — así nunca se solapan, sea cual sea el más largo.
-  y = Math.max(y, yTotales) + 4;
-
-  // ---- FORMA DE PAGO ----
-  const pagoW = CONTENT_W, pagoH = 34;
-  campo(MARGIN, y, pagoW, pagoH);
-  doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.setTextColor(...GRIS_TEXTO);
-  doc.text('FORMA DE PAGO · TRANSFERENCIA BANCARIA', MARGIN + pagoW / 2, y + 14, { align: 'center' });
-  doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5); doc.setTextColor(...TINTA);
-  doc.text(ASOCIACION_IBAN, MARGIN + pagoW / 2, y + 27, { align: 'center' });
-
-  y += pagoH + 12;
-
-  // ---- MENCIÓN LEGAL DE EXENCIÓN ----
-  if(textoExencion){
-    const exBoxH = 32;
-    campo(MARGIN, y, CONTENT_W, exBoxH);
-    doc.setFont('helvetica', 'italic'); doc.setFontSize(8.5); doc.setTextColor(...GRIS_TEXTO);
-    doc.text(textoExencion, MARGIN + CONTENT_W / 2, y + exBoxH / 2 + 3, { align: 'center', maxWidth: CONTENT_W - 24 });
-    y += exBoxH + 16;
-  }
+  y = Math.max(yIzq, yTotales) + 14;
 
   // ---- NOTAS ----
   const notasTexto = notas || 'Gracias por su colaboración en nuestras tradiciones populares';
@@ -3273,13 +3258,13 @@ const SELLO_ASOCIACION_B64 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAL0A
   doc.text('NOTAS', MARGIN, y);
   y += 13;
   doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(...GRIS_TEXTO);
-  writeBlock(notasTexto, MARGIN, y, { maxWidth: CONTENT_W, lineHeight: 12 });
+  y = writeBlock(notasTexto, MARGIN, y, { maxWidth: CONTENT_W, lineHeight: 11 });
 
   // ---- CAJA DE FIRMA: firma manuscrita + nombre presidenta + sello ----
   // Caja redondeada al final de la factura con la firma de la presidenta,
   // su nombre y apellidos, y el sello oficial de la asociación.
-  const firmaBoxY = y + 14;
-  const firmaBoxH = 80;
+  const firmaBoxY = y;
+  const firmaBoxH = 64;
   campo(MARGIN, firmaBoxY, CONTENT_W, firmaBoxH);
 
   // Firma manuscrita (izquierda)
@@ -3299,7 +3284,7 @@ const SELLO_ASOCIACION_B64 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAL0A
 
   // ---- PIE ----
   doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(...GRIS_TEXTO);
-  doc.text('Documento generado internamente por la asociación. Conserve esta factura a efectos fiscales.', PAGE_W / 2, 800, { align: 'center' });
+  doc.text('Documento generado internamente por la asociación. Conserve esta factura a efectos fiscales.', PAGE_W / 2, 822, { align: 'center' });
 
   return doc;
 }
