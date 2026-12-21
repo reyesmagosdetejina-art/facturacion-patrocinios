@@ -311,7 +311,7 @@
 
   main{max-width:820px; margin:0 auto; padding:36px 24px 80px;}
   main:has(#panel-patrocinadores.active){max-width:1240px;}
-  main:has(#panel-listado.active){max-width:1100px;}
+  main:has(#panel-listado.active){max-width:1150px;}
 
   .tabs{display:flex; gap:4px; margin-bottom:28px; border-bottom:1px solid var(--paper-line);}
   .tab{
@@ -917,7 +917,7 @@
       </div>
     </div>
     <div style="display:flex; align-items:center; gap:18px;">
-      <span style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:#FFFFFF; opacity:0.55; letter-spacing:0.05em; background:rgba(255,255,255,0.08); padding:3px 8px; border-radius:4px;">v029</span>
+      <span style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:#FFFFFF; opacity:0.55; letter-spacing:0.05em; background:rgba(255,255,255,0.08); padding:3px 8px; border-radius:4px;">v030</span>
       <span class="conn-status" id="conn-status-pill" title="Comprobando sincronización…"><span class="conn-dot" id="conn-dot"></span><span id="conn-text">Comprobando…</span><span class="sync-count" id="sync-count"></span></span>
       <button class="welcome-reopen-btn" id="update-check-btn" onclick="buscarActualizacion()" title="Buscar una versión nueva de la app">
         <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
@@ -1068,7 +1068,7 @@
         </div>
 
         <div class="field" style="max-width:none; display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
-          <select id="invoice-pago-filter" onchange="applyInvoiceFilter()" title="Filtrar por estado de cobro" style="padding:9px 12px; border:1px solid var(--paper-line); border-radius:6px; background:#fff; font:inherit;">
+          <select id="invoice-pago-filter" onchange="applyInvoiceFilter()" title="Filtrar por estado de cobro" style="width:auto; flex:0 0 auto; padding:9px 12px; border:1px solid var(--paper-line); border-radius:6px; background:#fff; font:inherit;">
             <option value="todas">Todas (cobradas y no cobradas)</option>
             <option value="pendientes">No cobradas</option>
             <option value="cobradas">Cobradas</option>
@@ -3469,7 +3469,7 @@ function renderInvoices(list, { searching = false, pago = 'todas' } = {}){
 
   let html = `<div class="table-scroll"><table class="invoices"><thead><tr>
     <th style="width:32px;"><input type="checkbox" id="invoices-select-all" onchange="toggleSelectAllInvoices(this.checked)"></th>
-    <th>Nº</th><th>Patrocinador</th><th>Concepto</th><th>Fecha</th><th style="width:56px; min-width:56px; text-align:center;">Estado</th><th style="width:48px; min-width:48px; text-align:center;">Pago</th><th style="text-align:right;">Total</th><th style="width:88px; min-width:88px;"></th>
+    <th>Nº</th><th>Patrocinador</th><th>Concepto</th><th>Fecha</th><th style="width:56px; min-width:56px; text-align:center;">Estado</th><th style="width:48px; min-width:48px; text-align:center;">Pago</th><th style="text-align:right;">Total</th><th style="width:130px; min-width:130px;"></th>
   </tr></thead><tbody>`;
 
   let sum = 0;
@@ -3500,6 +3500,7 @@ function renderInvoices(list, { searching = false, pago = 'todas' } = {}){
       </button></td>
       <td class="amount-cell">${formatCurrency(inv.total)} €</td>
       <td style="white-space:nowrap; padding-left:8px; padding-right:8px;"><div class="row-actions">
+        <button class="icon-btn" title="Ver e imprimir factura (PDF)" onclick="imprimirFactura('${inv.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px;"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></button>
         <button class="icon-btn" title="Editar factura" onclick="openInvoiceEditModal('${inv.id}')">✎</button>
         ${esMovil(telefonoDeFactura(inv)) ? `<button class="icon-btn icon-btn-whatsapp" title="Enviar factura por WhatsApp" onclick="abrirWhatsappFactura('${inv.id}')"><svg viewBox="0 0 24 24" fill="currentColor" style="width:15px;height:15px;"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M11.99 0C5.373 0 0 5.373 0 11.99c0 2.117.555 4.1 1.523 5.823L0 24l6.335-1.493A11.943 11.943 0 0 0 11.99 24C18.606 24 24 18.626 24 11.99 24 5.373 18.606 0 11.99 0zm0 21.818a9.808 9.808 0 0 1-5.001-1.371l-.359-.214-3.721.876.893-3.633-.234-.374A9.789 9.789 0 0 1 2.18 11.99c0-5.414 4.396-9.81 9.81-9.81 5.413 0 9.81 4.396 9.81 9.81 0 5.414-4.397 9.828-9.81 9.828z"/></svg></button>` : '<span style="width:30px;height:30px;display:inline-block;"></span>'}
         <button class="icon-btn" title="Enviar factura por email" onclick="resendInvoiceEmail('${inv.id}')">✉</button>
@@ -3772,6 +3773,24 @@ window.executeResetCounterOnly = async function(){
 }
 
 // ---------------- EDICIÓN DE FACTURA EXISTENTE ----------------
+// Abre la factura en el visor PDF del navegador, desde donde se imprime o guarda
+window.imprimirFactura = function(id){
+  const inv = invoicesCache.find(i => i.id === id);
+  if(!inv){ showToast('No se encontró la factura.', true); return; }
+  try{
+    const pdf = construirPdfFactura(inv);
+    pdf.setProperties({ title: nombreArchivoFactura(inv) });
+    const url = URL.createObjectURL(pdf.output('blob'));
+    if(!window.open(url, '_blank')){
+      pdf.save(nombreArchivoFactura(inv));
+      showToast('El navegador bloqueó la pestaña nueva: se ha descargado el PDF.');
+    }
+  }catch(e){
+    console.error(e);
+    showToast('Error al generar el PDF: ' + e.message, true);
+  }
+}
+
 window.openInvoiceEditModal = function(id){
   const inv = invoicesCache.find(i => i.id === id);
   if(!inv) return;
