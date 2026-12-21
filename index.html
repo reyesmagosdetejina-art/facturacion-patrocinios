@@ -917,7 +917,7 @@
       </div>
     </div>
     <div style="display:flex; align-items:center; gap:18px;">
-      <span style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:#FFFFFF; opacity:0.55; letter-spacing:0.05em; background:rgba(255,255,255,0.08); padding:3px 8px; border-radius:4px;">v031</span>
+      <span style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:#FFFFFF; opacity:0.55; letter-spacing:0.05em; background:rgba(255,255,255,0.08); padding:3px 8px; border-radius:4px;">v032</span>
       <span class="conn-status" id="conn-status-pill" title="Comprobando sincronización…"><span class="conn-dot" id="conn-dot"></span><span id="conn-text">Comprobando…</span><span class="sync-count" id="sync-count"></span></span>
       <button class="welcome-reopen-btn" id="update-check-btn" onclick="buscarActualizacion()" title="Buscar una versión nueva de la app">
         <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
@@ -939,7 +939,7 @@
       <div class="tab" data-tab="listado" onclick="switchTab('listado')">Listado por año</div>
       <div class="tab" data-tab="patrocinadores" onclick="switchTab('patrocinadores')">Patrocinadores</div>
       <div class="tab" data-tab="informes" onclick="switchTab('informes')">Informes</div>
-      <div class="tab" data-tab="herramientas" onclick="switchTab('herramientas')">Herramientas</div>
+      <div class="tab" data-tab="herramientas" onclick="switchTab('herramientas')">Ajustes</div>
     </div>
 
     <!-- ---- NUEVA FACTURA ---- -->
@@ -1306,7 +1306,22 @@
     <!-- ---- HERRAMIENTAS ---- -->
     <div class="panel" id="panel-herramientas">
       <div class="card">
-        <h2 style="margin-bottom:20px;">Herramientas</h2>
+        <h2 style="margin-bottom:20px;">Ajustes</h2>
+
+        <!-- Copia de seguridad -->
+        <div class="herramienta open" id="herr-backup">
+          <div class="herramienta-header" onclick="toggleHerramienta('herr-backup')">
+            <span class="herramienta-title">💾 Copia de seguridad</span>
+            <svg class="herramienta-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="herramienta-body">
+            <p class="card-hint" style="margin-top:16px;">Descarga en un fichero todas las facturas (de todos los años), los patrocinadores, los contadores de numeración y los textos de correo. Contiene datos personales: guárdalo en un lugar seguro y no lo subas a GitHub.</p>
+            <div class="actions-row">
+              <button class="btn btn-gold" id="backup-btn" onclick="hacerBackup()">Descargar copia de seguridad</button>
+            </div>
+            <p class="card-hint" id="backup-info" style="margin-bottom:0;"></p>
+          </div>
+        </div>
 
         <!-- Sección 1: Cambiar contraseña -->
         <div class="herramienta" id="herr-password">
@@ -1827,7 +1842,7 @@ window.logout = function(){
 }
 
 // ---------------- HERRAMIENTAS: CAMBIO DE CONTRASEÑA ----------------
-// ---------------- TEXTOS POR DEFECTO (correos y WhatsApp), editables en Herramientas ----------------
+// ---------------- TEXTOS POR DEFECTO (correos y WhatsApp), editables en Ajustes ----------------
 const PLANTILLAS_ORIGINALES = {
   factura: {
     asunto: 'Factura {{numero}} — Asociación Cultural Reyes Magos de Tejina',
@@ -1989,6 +2004,52 @@ window.abrirWhatsappPatrocinio = function(telefono){
   const url = `https://wa.me/${telInt}?text=${encodeURIComponent(mensaje)}`;
   window.open(url, '_blank');
 }
+// ---------------- COPIA DE SEGURIDAD ----------------
+function pintarUltimoBackup(){
+  let ultimo = null;
+  try { ultimo = localStorage.getItem('rmt-fact-backup'); } catch(e){}
+  const el = document.getElementById('backup-info');
+  if(el) el.textContent = ultimo ? `Última copia desde este equipo: ${ultimo}` : 'Todavía no se ha hecho ninguna copia desde este equipo.';
+}
+pintarUltimoBackup();
+
+window.hacerBackup = async function(){
+  const btn = document.getElementById('backup-btn');
+  btn.disabled = true; btn.textContent = 'Preparando copia…';
+  try {
+    const datos = { aplicacion: 'Facturación de Patrocinios', proyecto: 'san-silvestre-tejina', creado: new Date().toISOString(), colecciones: {} };
+    for(const nombre of ['facturas','patrocinadores','contadores']){
+      const snap = await getDocs(collection(db, nombre));
+      const docs = {};
+      snap.forEach(d => { docs[d.id] = d.data(); });
+      datos.colecciones[nombre] = docs;
+    }
+    // Las fechas del servidor se guardan como texto ISO
+    const json = JSON.stringify(datos, function(k, v){
+      const original = this[k];
+      return original && typeof original.toDate === 'function' ? original.toDate().toISOString() : v;
+    }, 2);
+    const ahora = new Date();
+    const dos = n => String(n).padStart(2,'0');
+    const nombreFichero = `backup-patrocinios-${ahora.getFullYear()}-${dos(ahora.getMonth()+1)}-${dos(ahora.getDate())}-${dos(ahora.getHours())}${dos(ahora.getMinutes())}.json`;
+    const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url; a.download = nombreFichero;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    const c = datos.colecciones;
+    const resumen = `${Object.keys(c.facturas).length} facturas y ${Object.keys(c.patrocinadores).length} patrocinadores`;
+    try { localStorage.setItem('rmt-fact-backup', `${ahora.toLocaleString('es-ES')} (${resumen})`); } catch(e){}
+    pintarUltimoBackup();
+    showToast(`Copia descargada: ${resumen}.`);
+  } catch(e){
+    console.error(e);
+    showToast('No se pudo hacer la copia: ' + e.message, true);
+  } finally {
+    btn.disabled = false; btn.textContent = 'Descargar copia de seguridad';
+  }
+}
+
 window.toggleHerramienta = function(id){
   const el = document.getElementById(id);
   if(!el) return;
