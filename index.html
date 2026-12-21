@@ -751,6 +751,37 @@
     align-items:center; justify-content:center; z-index:200; padding:20px;
   }
   .modal-overlay.show{display:flex;}
+  main:has(#panel-nueva.active){max-width:1000px;}
+  .fact-cab{display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; border-bottom:2px solid var(--gold-border); padding-bottom:12px; margin-bottom:16px;}
+  .fact-cab .emisor{font-size:12.5px; line-height:1.5; color:var(--ink-soft);}
+  .fact-cab .emisor strong{display:block; font-family:'Fraunces',serif; font-size:16px; color:var(--ink);}
+  .fact-cab .datos{display:flex; gap:12px; align-items:flex-end; flex-wrap:wrap;}
+  .fact-cab .field{margin:0;}
+  .lineas{width:100%; margin-bottom:6px;}
+  .lineas-head, .linea-row{display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr) 72px 108px 108px 34px; gap:8px; align-items:center;}
+  .lineas-head{font-family:'IBM Plex Mono',monospace; font-size:10.5px; text-transform:uppercase; letter-spacing:0.05em; color:var(--ink-soft); padding:0 0 6px; border-bottom:1px solid var(--paper-line);}
+  .lineas-head .num{text-align:right;}
+  .linea-row{padding:7px 0; border-bottom:1px solid var(--paper-line);}
+  .linea-row input{width:100%; min-width:0; box-sizing:border-box; padding:9px 10px; border:1px solid var(--paper-line); border-radius:6px; font:inherit; font-size:14px; background:#fff;}
+  .linea-row input.num{text-align:right; font-family:'IBM Plex Mono',monospace;}
+  .linea-row input.field-error{border-color:var(--wine); background:#FBEDEC;}
+  .linea-row .l-importe{text-align:right; font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:14px;}
+  .linea-row .l-del{border:none; background:none; color:var(--wine); font-size:18px; cursor:pointer; padding:4px;}
+  .linea-row .l-del:disabled{opacity:0.25; cursor:default;}
+  .linea-row .l-lbl{display:none;}
+  .fact-pie{display:flex; justify-content:space-between; gap:18px; flex-wrap:wrap; align-items:flex-start; margin:10px 0 16px;}
+  .fact-totales{margin-left:auto; min-width:280px; border:1px solid var(--paper-line); border-radius:8px; padding:12px 16px; background:#FFFDF8;}
+  .fact-totales div{display:flex; justify-content:space-between; gap:20px; padding:4px 0; font-size:14px;}
+  .fact-totales span:last-child{font-family:'IBM Plex Mono',monospace;}
+  .fact-totales .total{border-top:2px solid var(--gold-border); margin-top:4px; padding-top:8px; font-weight:700; font-size:18px; color:var(--gold-deep);}
+  @media (max-width:700px){
+    .lineas-head{display:none;}
+    .linea-row{grid-template-columns:1fr 1fr 1fr 34px;}
+    .linea-row .l-concepto, .linea-row .l-detalle{grid-column:1/-1;}
+    .linea-row .l-lbl{display:block; font-size:10.5px; color:var(--ink-soft);}
+    .fact-totales{width:100%;}
+  }
+
   .modal-box{
     background:var(--card); border:1px solid var(--paper-line); border-radius:var(--radius); box-shadow:var(--shadow);
     width:100%; max-width:440px; padding:28px 28px 24px; max-height:90vh; overflow-y:auto;
@@ -886,7 +917,7 @@
       </div>
     </div>
     <div style="display:flex; align-items:center; gap:18px;">
-      <span style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:#FFFFFF; opacity:0.55; letter-spacing:0.05em; background:rgba(255,255,255,0.08); padding:3px 8px; border-radius:4px;">v028</span>
+      <span style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:#FFFFFF; opacity:0.55; letter-spacing:0.05em; background:rgba(255,255,255,0.08); padding:3px 8px; border-radius:4px;">v029</span>
       <span class="conn-status" id="conn-status-pill" title="Comprobando sincronización…"><span class="conn-dot" id="conn-dot"></span><span id="conn-text">Comprobando…</span><span class="sync-count" id="sync-count"></span></span>
       <button class="welcome-reopen-btn" id="update-check-btn" onclick="buscarActualizacion()" title="Buscar una versión nueva de la app">
         <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
@@ -917,11 +948,21 @@
         <h2>Datos del patrocinio</h2>
         <p class="card-hint">Rellena los datos fiscales del patrocinador y el detalle del patrocinio.</p>
 
-        <div style="margin-bottom:16px;">
-          <span class="invoice-number-badge">
-            <span class="lbl">Nº de factura asignado</span>
-            <span id="next-invoice-number">—</span>
-          </span>
+        <div class="fact-cab">
+          <div class="emisor">
+            <strong>Asociación Cultural Reyes Magos de Tejina</strong>
+            CIF G-76619246 · C/ El Cardón, 38 · 38260 Tejina - Tenerife
+          </div>
+          <div class="datos">
+            <span class="invoice-number-badge">
+              <span class="lbl">Factura Nº</span>
+              <span id="next-invoice-number">—</span>
+            </span>
+            <div class="field">
+              <label for="f-fecha">Fecha</label>
+              <input type="date" id="f-fecha">
+            </div>
+          </div>
         </div>
 
         <p class="section-label">Patrocinador</p>
@@ -955,97 +996,24 @@
 
         <hr class="divider">
 
-        <p class="section-label">Detalle del patrocinio</p>
+        <p class="section-label">Materiales o servicios facturados</p>
+        <div class="lineas" id="f-lineas"></div>
 
-        <!-- Hasta 3 líneas de concepto. La primera siempre visible;
-             las siguientes aparecen al pulsar "+ Añadir línea". -->
-        <div id="lineas-concepto">
-          <!-- Línea 1 (siempre visible) -->
-          <div class="linea-concepto" id="linea-1">
-            <div class="grid3" style="align-items:end;">
-              <div class="field" style="grid-column:span 1;">
-                <label>Concepto</label>
-                <input type="text" id="f-concepto-1" placeholder="Descripción del servicio">
-              </div>
-              <div class="field">
-                <label>Detalle (opcional)</label>
-                <input type="text" id="f-concepto-otro-1" placeholder="Ej. Logo en camisetas">
-              </div>
-              <div class="field">
-                <label>Importe (€)</label>
-                <input type="number" id="f-importe-1" placeholder="0.00" step="0.01" min="0" oninput="recalcTotal()">
-              </div>
+        <div class="fact-pie">
+          <div>
+            <button type="button" class="btn btn-gold" onclick="addLineaConcepto()" style="font-size:12px; padding:7px 14px;">+ Añadir línea</button>
+          </div>
+          <div class="fact-totales">
+            <div><span>Base imponible</span><span id="f-base">0,00 €</span></div>
+            <div><label for="f-iva">I.G.I.C.</label>
+              <select id="f-iva">
+                <option value="0" selected>Exenta — Art. 20 Ley 20/1991</option>
+                <option value="7">7% — General</option>
+                <option value="3">3% — Reducido</option>
+              </select>
             </div>
-          </div>
-          <!-- Línea 2 (oculta por defecto) -->
-          <div class="linea-concepto" id="linea-2" style="display:none;">
-            <div class="grid3" style="align-items:end;">
-              <div class="field">
-                <label>Concepto 2</label>
-                <input type="text" id="f-concepto-2" placeholder="Descripción del servicio">
-              </div>
-              <div class="field">
-                <label>Detalle (opcional)</label>
-                <input type="text" id="f-concepto-otro-2" placeholder="Ej. Espacio en programa">
-              </div>
-              <div class="field" style="display:flex; align-items:flex-end; gap:8px;">
-                <div class="field" style="flex:1; margin:0;">
-                  <label>Importe (€)</label>
-                  <input type="number" id="f-importe-2" placeholder="0.00" step="0.01" min="0" oninput="recalcTotal()">
-                </div>
-                <button type="button" class="btn btn-danger" style="padding:8px 10px; margin-bottom:0;" onclick="eliminarLinea(2)" title="Eliminar línea">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                </button>
-              </div>
-            </div>
-          </div>
-          <!-- Línea 3 (oculta por defecto) -->
-          <div class="linea-concepto" id="linea-3" style="display:none;">
-            <div class="grid3" style="align-items:end;">
-              <div class="field">
-                <label>Concepto 3</label>
-                <input type="text" id="f-concepto-3" placeholder="Descripción del servicio">
-              </div>
-              <div class="field">
-                <label>Detalle (opcional)</label>
-                <input type="text" id="f-concepto-otro-3" placeholder="Ej. Banner en la meta">
-              </div>
-              <div class="field" style="display:flex; align-items:flex-end; gap:8px;">
-                <div class="field" style="flex:1; margin:0;">
-                  <label>Importe (€)</label>
-                  <input type="number" id="f-importe-3" placeholder="0.00" step="0.01" min="0" oninput="recalcTotal()">
-                </div>
-                <button type="button" class="btn btn-danger" style="padding:8px 10px; margin-bottom:0;" onclick="eliminarLinea(3)" title="Eliminar línea">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Botón añadir línea + campos de fecha/IGIC/total -->
-        <div class="grid3" style="align-items:end; margin-top:6px;">
-          <div style="display:flex; align-items:center; padding-bottom:2px;">
-            <button type="button" class="btn btn-gold" id="btn-add-linea" onclick="addLineaConcepto()" style="font-size:12px; padding:7px 14px;">
-              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-              Añadir línea
-            </button>
-          </div>
-          <div class="field">
-            <label for="f-fecha">Fecha de la factura</label>
-            <input type="date" id="f-fecha">
-          </div>
-          <div class="field">
-            <label for="f-iva">I.G.I.C. aplicable</label>
-            <select id="f-iva">
-              <option value="0" selected>Exenta — Art. 20 Ley 20/1991</option>
-              <option value="7">7% — General</option>
-              <option value="3">3% — Reducido</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>Total con impuestos</label>
-            <input type="text" id="f-total-preview" disabled style="background:var(--gold-surface); font-family:'IBM Plex Mono',monospace; font-weight:600; color:var(--gold-deep); border-color:var(--gold-border);">
+            <div><span>Cuota I.G.I.C.</span><span id="f-cuota">0,00 €</span></div>
+            <div class="total"><span>TOTAL</span><span id="f-total-preview">0,00 €</span></div>
           </div>
         </div>
 
@@ -1545,7 +1513,7 @@
 
 <!-- Modal edición de factura -->
 <div class="modal-overlay" id="invoice-modal">
-  <div class="modal-box" style="max-width:520px;">
+  <div class="modal-box" style="max-width:920px;">
     <h3>Editar factura <span id="inv-modal-numero" class="sp-mono" style="font-size:14px; color:var(--gold-deep);"></span></h3>
     <p class="section-label" style="margin-top:-8px;">Datos del deudor</p>
     <div class="field">
@@ -1574,28 +1542,25 @@
     <p class="section-label">Detalle de la factura</p>
     <div class="grid2">
       <div class="field">
-        <label for="ie-concepto">Concepto</label>
-        <input type="text" id="ie-concepto">
-      </div>
-      <div class="field">
-        <label for="ie-concepto-otro">Detalle adicional (opcional)</label>
-        <input type="text" id="ie-concepto-otro">
-      </div>
-      <div class="field">
         <label for="ie-fecha">Fecha</label>
         <input type="date" id="ie-fecha">
       </div>
       <div class="field">
-        <label for="ie-importe">Importe (base)</label>
-        <input type="number" id="ie-importe" step="0.01" min="0">
-      </div>
-      <div class="field">
         <label for="ie-igic">I.G.I.C.</label>
-        <select id="ie-igic">
+        <select id="ie-igic" onchange="recalcEdicion()">
           <option value="0">Exenta</option>
           <option value="7">7% — General</option>
           <option value="3">3% — Reducido</option>
         </select>
+      </div>
+    </div>
+    <div class="lineas" id="ie-lineas"></div>
+    <div class="fact-pie">
+      <div><button type="button" class="btn btn-gold" onclick="addLineaEdicion()" style="font-size:12px; padding:7px 14px;">+ Añadir línea</button></div>
+      <div class="fact-totales">
+        <div><span>Base imponible</span><span id="ie-base">0,00 €</span></div>
+        <div><span>Cuota I.G.I.C.</span><span id="ie-cuota">0,00 €</span></div>
+        <div class="total"><span>TOTAL</span><span id="ie-total">0,00 €</span></div>
       </div>
     </div>
     <div class="field">
@@ -2568,55 +2533,107 @@ function showToast(msg, isError=false){
 }
 
 // ---------------- FORM: total preview ----------------
-// ---- GESTIÓN DE LÍNEAS DE CONCEPTO (hasta 3) ----
-let lineasVisibles = 1;
+// ---- LÍNEAS DE FACTURA (sin límite): formulario nuevo y edición ----
+const redondear = n => Math.round((n + Number.EPSILON) * 100) / 100;
 
+// Líneas de una factura guardada (las antiguas no tienen cantidad ni precio: 1 × importe)
+function lineasDeFactura(inv){
+  const normal = l => {
+    const cantidad = Number(l.cantidad) || 1;
+    const importe = Number(l.importe) || 0;
+    return { concepto: l.concepto || '', conceptoOtro: l.conceptoOtro || '', cantidad,
+             precio: l.precio !== undefined ? Number(l.precio) : importe / cantidad, importe };
+  };
+  return [normal(inv), ...(inv.lineasExtra || []).filter(l => l.concepto || l.importe > 0).map(normal)];
+}
+function textoConceptos(inv){
+  return lineasDeFactura(inv).map(l => [l.concepto, l.conceptoOtro].filter(Boolean).join(' — ')).filter(Boolean).join('; ');
+}
+
+function crearFilaLinea(cont, recalc, datos = {}){
+  const row = document.createElement('div');
+  row.className = 'linea-row';
+  row.innerHTML = `
+    <div class="l-concepto"><span class="l-lbl">Descripción</span><input type="text" data-c="concepto" placeholder="Material o servicio" aria-label="Descripción"></div>
+    <div class="l-detalle"><span class="l-lbl">Detalle</span><input type="text" data-c="conceptoOtro" placeholder="Detalle (opcional)" aria-label="Detalle"></div>
+    <div><span class="l-lbl">Cantidad</span><input type="number" class="num" data-c="cantidad" min="0" step="any" aria-label="Cantidad"></div>
+    <div><span class="l-lbl">Precio €</span><input type="number" class="num" data-c="precio" min="0" step="0.01" placeholder="0.00" aria-label="Precio unitario"></div>
+    <div class="l-importe">0,00 €</div>
+    <button type="button" class="l-del" title="Eliminar línea">✕</button>`;
+  const campo = c => row.querySelector(`[data-c="${c}"]`);
+  campo('concepto').value = datos.concepto || '';
+  campo('conceptoOtro').value = datos.conceptoOtro || '';
+  campo('cantidad').value = datos.cantidad ?? 1;
+  campo('precio').value = datos.precio !== undefined && datos.precio !== '' ? redondear(datos.precio) : '';
+  row.addEventListener('input', e => { e.target.classList.remove('field-error'); recalc(); });
+  // Intro pasa a una línea nueva, como en un programa de facturación
+  row.addEventListener('keydown', e => {
+    if(e.key !== 'Enter' || e.target.tagName !== 'INPUT') return;
+    e.preventDefault();
+    const sig = row.nextElementSibling || crearFilaLinea(cont, recalc);
+    sig.querySelector('input').focus();
+    recalc();
+  });
+  row.querySelector('.l-del').onclick = () => { row.remove(); recalc(); };
+  cont.appendChild(row);
+  return row;
+}
+function pintarLineas(cont, recalc, lineas){
+  cont.innerHTML = `<div class="lineas-head"><span>Descripción</span><span>Detalle</span><span class="num">Cant.</span><span class="num">Precio €</span><span class="num">Importe</span><span></span></div>`;
+  lineas.forEach(l => crearFilaLinea(cont, recalc, l));
+  recalc();
+}
+// Lee las líneas con contenido; cada una guarda la fila para poder marcar errores
+function leerLineas(contId){
+  return [...document.querySelectorAll(`#${contId} .linea-row`)].map(row => {
+    const v = c => row.querySelector(`[data-c="${c}"]`).value.trim();
+    const cantidad = parseFloat(v('cantidad')) || 0;
+    const precio = parseFloat(v('precio')) || 0;
+    return { row, concepto: v('concepto'), conceptoOtro: v('conceptoOtro'), cantidad, precio, importe: redondear(cantidad * precio) };
+  }).filter(l => l.concepto || l.conceptoOtro || l.precio);
+}
+// Devuelve las líneas listas para guardar, o null (marcando en rojo lo que falta)
+function validarLineas(contId){
+  const lineas = leerLineas(contId);
+  let ok = lineas.length > 0;
+  const marcar = (row, c) => { row.querySelector(`[data-c="${c}"]`).classList.add('field-error'); ok = false; };
+  const revisar = lineas.length ? lineas : [{ row: document.querySelector(`#${contId} .linea-row`), concepto:'', cantidad:1, precio:0 }];
+  revisar.forEach(l => {
+    if(!l.concepto) marcar(l.row, 'concepto');
+    if(!(l.cantidad > 0)) marcar(l.row, 'cantidad');
+    if(!(l.precio > 0)) marcar(l.row, 'precio');
+  });
+  return ok ? lineas.map(({ row, ...l }) => l) : null;
+}
+function recalcLineas(contId, igicId, pref, totalId){
+  const cont = document.getElementById(contId);
+  const filas = cont.querySelectorAll('.linea-row');
+  filas.forEach(row => {
+    const c = parseFloat(row.querySelector('[data-c="cantidad"]').value) || 0;
+    const p = parseFloat(row.querySelector('[data-c="precio"]').value) || 0;
+    row.querySelector('.l-importe').textContent = formatCurrency(redondear(c * p)) + ' €';
+    row.querySelector('.l-del').disabled = filas.length === 1;
+  });
+  const igic = parseFloat(document.getElementById(igicId).value) || 0;
+  const base = redondear(leerLineas(contId).reduce((s, l) => s + l.importe, 0));
+  const total = redondear(base * (1 + igic/100));
+  document.getElementById(pref + '-base').textContent = formatCurrency(base) + ' €';
+  document.getElementById(pref + '-cuota').textContent = formatCurrency(total - base) + ' €';
+  document.getElementById(totalId).textContent = formatCurrency(total) + ' €';
+}
+window.recalcTotal = function(){ recalcLineas('f-lineas', 'f-iva', 'f', 'f-total-preview'); }
+window.recalcEdicion = function(){ recalcLineas('ie-lineas', 'ie-igic', 'ie', 'ie-total'); }
 window.addLineaConcepto = function(){
-  if(lineasVisibles >= 3) return;
-  lineasVisibles++;
-  document.getElementById(`linea-${lineasVisibles}`).style.display = '';
-  if(lineasVisibles >= 3){
-    document.getElementById('btn-add-linea').disabled = true;
-    document.getElementById('btn-add-linea').style.opacity = '0.4';
-  }
+  crearFilaLinea(document.getElementById('f-lineas'), recalcTotal).querySelector('input').focus();
   recalcTotal();
 }
-
-window.eliminarLinea = function(n){
-  document.getElementById(`linea-${n}`).style.display = 'none';
-  document.getElementById(`f-concepto-${n}`).value = '';
-  document.getElementById(`f-concepto-otro-${n}`).value = '';
-  document.getElementById(`f-importe-${n}`).value = '';
-  lineasVisibles = Math.max(1, lineasVisibles - 1);
-  document.getElementById('btn-add-linea').disabled = false;
-  document.getElementById('btn-add-linea').style.opacity = '';
-  recalcTotal();
-}
-
-// Lee las líneas activas y devuelve un array de { concepto, conceptoOtro, importe }
-// Lee las líneas activas y devuelve un array de { concepto, conceptoOtro, importe }
-window.getLíneas = function(){
-  const lineas = [];
-  for(let i = 1; i <= 3; i++){
-    const el = document.getElementById(`linea-${i}`);
-    if(!el || el.style.display === 'none') continue;
-    const concepto = document.getElementById(`f-concepto-${i}`).value.trim();
-    const conceptoOtro = document.getElementById(`f-concepto-otro-${i}`).value.trim();
-    const importe = parseFloat(document.getElementById(`f-importe-${i}`).value) || 0;
-    if(concepto || importe > 0) lineas.push({ concepto, conceptoOtro, importe });
-  }
-  return lineas;
-}
-
-window.recalcTotal = function(){
-  const igic = parseFloat(document.getElementById('f-iva').value) || 0;
-  const importeBase = getLíneas().reduce((s, l) => s + l.importe, 0);
-  const total = importeBase * (1 + igic/100);
-  document.getElementById('f-total-preview').value = formatCurrency(total) + ' €';
+window.addLineaEdicion = function(){
+  crearFilaLinea(document.getElementById('ie-lineas'), recalcEdicion).querySelector('input').focus();
+  recalcEdicion();
 }
 document.getElementById('f-iva').addEventListener('change', recalcTotal);
 document.getElementById('f-fecha').valueAsDate = new Date();
-recalcTotal();
+pintarLineas(document.getElementById('f-lineas'), recalcTotal, [{}]);
 
 // ---------------- NEXT INVOICE NUMBER PREVIEW ----------------
 async function refreshNextNumberPreview(){
@@ -2635,7 +2652,7 @@ async function refreshNextNumberPreview(){
 document.getElementById('f-fecha').addEventListener('change', refreshNextNumberPreview);
 
 // Quitar marca de error en cuanto el usuario corrige el campo
-['f-comercial','f-nombre','f-cif','f-direccion','f-email','f-concepto-1','f-fecha','f-importe-1'].forEach(id => {
+['f-comercial','f-nombre','f-cif','f-direccion','f-email','f-fecha'].forEach(id => {
   const el = document.getElementById(id);
   if(!el) return;
   const evento = (el.tagName === 'SELECT') ? 'change' : 'input';
@@ -2666,9 +2683,9 @@ window.createInvoiceRecord = async function(){
   const igic = parseFloat(document.getElementById('f-iva').value);
   const textoExencion = igic === 0 ? 'Operación exenta de IGIC según art. 20 de la Ley 20/1991 (entidad sin fines lucrativos)' : '';
 
-  // Recoger las líneas de concepto activas
-  const lineas = getLíneas();
-  const importeBase = lineas.reduce((s, l) => s + l.importe, 0);
+  // Líneas de la factura (null si falta algo; quedan marcadas en rojo)
+  const lineas = validarLineas('f-lineas');
+  const importeBase = redondear((lineas || []).reduce((s, l) => s + l.importe, 0));
 
   // Validación: campos obligatorios del patrocinador
   const camposObligatorios = [
@@ -2678,17 +2695,6 @@ window.createInvoiceRecord = async function(){
     { id: 'f-email', valor: email },
     { id: 'f-fecha', valor: fecha },
   ];
-  // Validar también que haya al menos una línea con concepto e importe
-  const lineaValida = lineas.length > 0 && lineas[0].concepto && lineas[0].importe > 0;
-  if(!lineaValida){
-    document.getElementById('f-concepto-1').classList.add('field-error');
-    document.getElementById('f-importe-1').classList.add('field-error');
-    camposObligatorios.push({ id: 'f-concepto-1', valor: '' }); // fuerza el scroll
-  } else {
-    document.getElementById('f-concepto-1').classList.remove('field-error');
-    document.getElementById('f-importe-1').classList.remove('field-error');
-  }
-
   let primerCampoInvalido = null;
   camposObligatorios.forEach(({ id, valor }) => {
     const el = document.getElementById(id);
@@ -2698,9 +2704,9 @@ window.createInvoiceRecord = async function(){
     if(invalido && !primerCampoInvalido) primerCampoInvalido = el;
   });
 
-  if(primerCampoInvalido || !lineaValida){
+  if(primerCampoInvalido || !lineas){
     showToast('Completa los campos marcados en rojo antes de continuar.', true);
-    (primerCampoInvalido || document.getElementById('f-concepto-1')).scrollIntoView({ behavior: 'smooth', block: 'center' });
+    (primerCampoInvalido || document.querySelector('#f-lineas .field-error'))?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     return;
   }
 
@@ -2710,7 +2716,7 @@ window.createInvoiceRecord = async function(){
   createLabel.innerHTML = '<span class="spinner"></span> Creando…';
 
   const year = new Date(fecha).getFullYear();
-  const total = importeBase * (1 + igic/100);
+  const total = redondear(importeBase * (1 + igic/100));
 
   // Para compatibilidad con el PDF y el listado, guardamos la primera línea
   // en los campos clásicos (concepto/conceptoOtro/importe) y las líneas
@@ -2719,6 +2725,8 @@ window.createInvoiceRecord = async function(){
   const concepto = lineas[0]?.concepto || '';
   const conceptoOtro = lineas[0]?.conceptoOtro || '';
   const importe = lineas[0]?.importe || 0;
+  const cantidad = lineas[0]?.cantidad || 1;
+  const precio = lineas[0]?.precio || 0;
   const lineasExtra = lineas.slice(1);
 
   try {
@@ -2738,7 +2746,7 @@ window.createInvoiceRecord = async function(){
       numero: numeroFactura,
       anio: year,
       patrocinador: { nombre, nombreComercial, cif, direccion, email, telefono },
-      concepto, conceptoOtro, importe,
+      concepto, conceptoOtro, cantidad, precio, importe,
       lineasExtra,
       notas,
       fecha,
@@ -2823,7 +2831,7 @@ function valoresFactura(inv){
   return {
     nombre: p.nombreComercial || p.nombre || '',
     numero: inv.numero || '',
-    concepto: [inv.concepto, inv.conceptoOtro].filter(Boolean).join(' — '),
+    concepto: textoConceptos(inv),
     importe: `${formatCurrency(inv.total)} €`,
     exencion: inv.textoExencion || '',
     iban: IBAN_ASOCIACION
@@ -3159,21 +3167,17 @@ const SELLO_ASOCIACION_B64 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAL0A
   y += deudorBoxH + 26;
 
   // ---- TABLA: DESCRIPCIÓN DEL SERVICIO / CANTIDAD / PRECIO / TOTAL ----
-  // Soporta hasta 3 líneas de concepto (la primera en concepto/conceptoOtro/importe,
-  // las adicionales en lineasExtra); para facturas antiguas con una sola
-  // línea el comportamiento es exactamente el mismo de siempre.
-  doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5); doc.setTextColor(...GRANATE);
-  doc.text('DESCRIPCIÓN DEL SERVICIO', MARGIN, y);
-  doc.text('CANTIDAD', MARGIN + 300, y, { align: 'center' });
-  doc.text('PRECIO', MARGIN + 380, y, { align: 'center' });
-  doc.text('TOTAL', MARGIN + CONTENT_W - 30, y, { align: 'center' });
-  y += 10;
-
-  // Construir el array de líneas a dibujar
-  const todasLineas = [
-    { concepto, conceptoOtro, importe },
-    ...((data.lineasExtra || []).filter(l => l.concepto || l.importe > 0))
-  ];
+  // Cualquier número de líneas; si no caben, continúan en otra página.
+  function cabeceraTabla(){
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5); doc.setTextColor(...GRANATE);
+    doc.text('DESCRIPCIÓN DEL SERVICIO', MARGIN, y);
+    doc.text('CANTIDAD', MARGIN + 300, y, { align: 'center' });
+    doc.text('PRECIO', MARGIN + 380, y, { align: 'center' });
+    doc.text('TOTAL', MARGIN + CONTENT_W - 30, y, { align: 'center' });
+    y += 10;
+  }
+  cabeceraTabla();
+  const todasLineas = lineasDeFactura(data);
 
   const totalColX = MARGIN + 430;
   const totalColW = CONTENT_W - 430;
@@ -3185,6 +3189,7 @@ const SELLO_ASOCIACION_B64 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAL0A
     const descLines = doc.splitTextToSize(conceptoTexto, 250);
     const filaH = Math.max(descLines.length * 12 + 14, filaSuperiorH);
     if(idx === 0) filaHMax = filaH;
+    if(y + filaH > 790){ doc.addPage(); y = 60; cabeceraTabla(); }
 
     // Campo descripción (ancho)
     campo(MARGIN, y, 260, filaH);
@@ -3194,11 +3199,11 @@ const SELLO_ASOCIACION_B64 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAL0A
     // Cantidad (siempre 1)
     campo(MARGIN + 270, y, 60, filaSuperiorH);
     doc.setFontSize(9.5);
-    doc.text('1', MARGIN + 300, y + filaSuperiorH / 2 + 3, { align: 'center' });
+    doc.text(linea.cantidad.toLocaleString('es-ES'), MARGIN + 300, y + filaSuperiorH / 2 + 3, { align: 'center' });
 
     // Precio unitario
     campo(MARGIN + 340, y, 80, filaSuperiorH);
-    doc.text(`${formatCurrency(linea.importe)} €`, MARGIN + 380, y + filaSuperiorH / 2 + 3, { align: 'center' });
+    doc.text(`${formatCurrency(linea.precio)} €`, MARGIN + 380, y + filaSuperiorH / 2 + 3, { align: 'center' });
 
     // Total de la línea
     campo(totalColX, y, totalColW, filaSuperiorH);
@@ -3217,6 +3222,10 @@ const SELLO_ASOCIACION_B64 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAL0A
   const totBoxX = MARGIN + 270;
   const totBoxW = CONTENT_W - 270;
   const totBoxH = 26;
+  // Totales, forma de pago, notas y firma van juntos: si no caben, página nueva
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
+  const altoNotas = doc.splitTextToSize(notas || 'Gracias', CONTENT_W).length * 12;
+  if(y + 270 + (textoExencion ? 48 : 0) + altoNotas > 795){ doc.addPage(); y = 60; }
   let yTotales = y;
   // La base imponible es la suma de todas las líneas de la factura
   const importeTotal = todasLineas.reduce((s, l) => s + (l.importe || 0), 0);
@@ -3302,19 +3311,12 @@ function generarPdfEnNavegador(data){
 }
 
 window.clearForm = function(){
-  ['f-comercial','f-nombre','f-cif','f-direccion','f-email','f-telefono','f-notas',
-   'f-concepto-1','f-concepto-otro-1','f-importe-1',
-   'f-concepto-2','f-concepto-otro-2','f-importe-2',
-   'f-concepto-3','f-concepto-otro-3','f-importe-3'
+  ['f-comercial','f-nombre','f-cif','f-direccion','f-email','f-telefono','f-notas'
   ].forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; });
-  [2,3].forEach(n => { const el = document.getElementById(`linea-${n}`); if(el) el.style.display = 'none'; });
-  lineasVisibles = 1;
-  const btnAdd = document.getElementById('btn-add-linea');
-  if(btnAdd){ btnAdd.disabled = false; btnAdd.style.opacity = ''; }
   document.getElementById('f-iva').value = '0';
   document.getElementById('f-fecha').valueAsDate = new Date();
   badgeKnown.style.display = 'none';
-  ['f-comercial','f-nombre','f-cif','f-direccion','f-email','f-concepto-1','f-fecha','f-importe-1'].forEach(id => { const el = document.getElementById(id); if(el) el.classList.remove('field-error'); });
+  ['f-comercial','f-nombre','f-cif','f-direccion','f-email','f-fecha'].forEach(id => { const el = document.getElementById(id); if(el) el.classList.remove('field-error'); });
   facturaGenerada = null;
   document.getElementById('build-pdf-btn').disabled = true;
   document.getElementById('download-pdf-btn').disabled = true;
@@ -3323,7 +3325,7 @@ window.clearForm = function(){
   setStepState('build-pdf-btn', 'pending');
   setStepState('download-pdf-btn', 'pending');
   document.getElementById('generate-hint').textContent = 'Paso 1: crea el registro de la factura. Cada paso siguiente lo ejecutas tú cuando quieras.';
-  recalcTotal();
+  pintarLineas(document.getElementById('f-lineas'), recalcTotal, [{}]);
 }
 
 // ---------------- LISTADO POR AÑO ----------------
@@ -3405,10 +3407,11 @@ function invoiceMatchesSearch(inv, term){
     emailUsuario,
     inv.concepto,
     inv.conceptoOtro,
+    textoConceptos(inv),
     inv.notas,
     formatDate(inv.fecha),
     inv.estado,
-    formatCurrency(inv.importe),
+    ...lineasDeFactura(inv).map(l => formatCurrency(l.importe)),
     formatCurrency(inv.total)
   ].filter(Boolean).join(' ').toLowerCase();
 
@@ -3488,7 +3491,7 @@ function renderInvoices(list, { searching = false, pago = 'todas' } = {}){
       <td><input type="checkbox" class="invoice-checkbox" onchange="toggleInvoiceSelection('${inv.id}', this.checked)"></td>
       <td class="num-cell">${inv.numero}</td>
       <td>${inv.patrocinador?.nombre || '—'}</td>
-      <td>${inv.concepto || '—'}</td>
+      <td>${inv.concepto || '—'}${lineasDeFactura(inv).length > 1 ? ` <small style="color:var(--ink-soft);">(+${lineasDeFactura(inv).length - 1})</small>` : ''}</td>
       <td>${formatDate(inv.fecha)}</td>
       <td style="text-align:center;"><button class="status-pill ${estadoClass}" onclick="toggleInvoiceSent('${inv.id}')"><span class="status-dot"></span><span class="status-tooltip">${estadoExplicacion}</span></button></td>
       <td style="text-align:center;"><button class="pago-pill ${pagoClass}" onclick="toggleInvoicePaid('${inv.id}', ${!pagada})" title="${pagoExplicacion}">
@@ -3780,12 +3783,10 @@ window.openInvoiceEditModal = function(id){
   document.getElementById('ie-cif').value = inv.patrocinador?.cif || '';
   document.getElementById('ie-email').value = inv.patrocinador?.email || '';
   document.getElementById('ie-direccion').value = inv.patrocinador?.direccion || '';
-  document.getElementById('ie-concepto').value = inv.concepto || '';
-  document.getElementById('ie-concepto-otro').value = inv.conceptoOtro || '';
   document.getElementById('ie-fecha').value = inv.fecha || '';
-  document.getElementById('ie-importe').value = inv.importe || '';
   document.getElementById('ie-igic').value = String(inv.igic ?? 0);
   document.getElementById('ie-notas').value = inv.notas || '';
+  pintarLineas(document.getElementById('ie-lineas'), recalcEdicion, lineasDeFactura(inv));
 
   document.getElementById('invoice-modal').classList.add('show');
 }
@@ -3801,19 +3802,19 @@ window.saveInvoiceEdit = async function(){
   const cif = document.getElementById('ie-cif').value.trim();
   const email = document.getElementById('ie-email').value.trim();
   const direccion = document.getElementById('ie-direccion').value.trim();
-  const concepto = document.getElementById('ie-concepto').value.trim();
-  const conceptoOtro = document.getElementById('ie-concepto-otro').value.trim();
   const fecha = document.getElementById('ie-fecha').value;
-  const importe = parseFloat(document.getElementById('ie-importe').value);
   const igic = parseFloat(document.getElementById('ie-igic').value);
   const notas = document.getElementById('ie-notas').value.trim();
 
-  if(!nombre || !cif || !email || !concepto || !fecha || isNaN(importe) || importe <= 0){
+  const lineas = validarLineas('ie-lineas');
+  if(!nombre || !cif || !email || !fecha || !lineas){
     showToast('Completa todos los campos antes de guardar.', true);
     return;
   }
 
-  const total = importe * (1 + igic/100);
+  const { concepto, conceptoOtro, cantidad, precio, importe } = lineas[0];
+  const lineasExtra = lineas.slice(1);
+  const total = redondear(redondear(lineas.reduce((s, l) => s + l.importe, 0)) * (1 + igic/100));
   const textoExencion = igic === 0 ? 'Operación exenta de IGIC según art. 20 de la Ley 20/1991 (entidad sin fines lucrativos)' : '';
 
   try{
@@ -3821,7 +3822,7 @@ window.saveInvoiceEdit = async function(){
     const inv = invoicesCache.find(i => i.id === editingInvoiceId);
     await updateDoc(invRef, {
       patrocinador: { ...inv.patrocinador, nombre, nombreComercial, cif, email, direccion },
-      concepto, conceptoOtro, fecha, importe, igic, textoExencion, total, notas
+      concepto, conceptoOtro, cantidad, precio, importe, lineasExtra, fecha, igic, textoExencion, total, notas
     });
 
     // Mantener también actualizada la ficha del patrocinador
