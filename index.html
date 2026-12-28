@@ -920,7 +920,7 @@
       </div>
     </div>
     <div style="display:flex; align-items:center; gap:18px;">
-      <span style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:#FFFFFF; opacity:0.55; letter-spacing:0.05em; background:rgba(255,255,255,0.08); padding:3px 8px; border-radius:4px;">v035</span>
+      <span style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:#FFFFFF; opacity:0.55; letter-spacing:0.05em; background:rgba(255,255,255,0.08); padding:3px 8px; border-radius:4px;">v036</span>
       <span class="conn-status" id="conn-status-pill" title="Comprobando sincronización…"><span class="conn-dot" id="conn-dot"></span><span id="conn-text">Comprobando…</span><span class="sync-count" id="sync-count"></span></span>
       <button class="welcome-reopen-btn" id="update-check-btn" onclick="buscarActualizacion()" title="Buscar una versión nueva de la app">
         <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
@@ -1317,6 +1317,7 @@
           <span><b>La asociación está acogida a la Ley 49/2002</b> (utilidad pública y opción comunicada a la AEAT). Sin marcar, el documento es un simple <b>recibo de donación</b>, sin certificado fiscal ni modelo 182.</span>
         </label>
         <p class="section-label">Donante</p>
+        <div class="field"><label for="don-sel">Elegir de patrocinadores guardados (opcional)</label><select id="don-sel" onchange="donElegirPatrocinador(this.value)"><option value="">— Escribir los datos a mano —</option></select></div>
         <div class="grid2">
           <div class="field"><label for="don-persona">Tipo de donante</label><select id="don-persona"><option value="F">Persona física</option><option value="J">Persona jurídica (empresa o entidad)</option></select></div>
           <div class="field"><label for="don-nif">NIF</label><input type="text" id="don-nif"></div>
@@ -3253,7 +3254,36 @@ const DON_ENTIDAD = { nombre: 'Asociación Cultural Reyes Magos de Tejina', cif:
 const escHtml = t => String(t ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const donVal = id => document.getElementById(id).value.trim();
 
+window.donElegirPatrocinador = function(id){
+  const p = sponsorsCache.find(x => x.id === id);
+  if(!p) return;
+  const nif = String(p.cif || '').toUpperCase().replace(/[\s.\-]/g,'');
+  let dir = String(p.direccion || '').trim(), cp = '', municipio = '';
+  // Si la dirección incluye "38260 Tejina", separa código postal y municipio
+  const m = dir.match(/^(.*?)[\s,·\-]*\b(\d{5})\b[\s,·\-]*(.*)$/);
+  if(m){ dir = m[1] || dir; cp = m[2]; municipio = m[3].split(/\s*[,(·]|\s+-\s+/)[0].trim(); }
+  const poner = (k, v) => { const el = document.getElementById('don-' + k); el.value = v; el.classList.remove('field-error'); };
+  poner('nombre', p.nombre || p.nombreComercial || '');
+  poner('nif', nif);
+  poner('direccion', dir);
+  poner('cp', cp);
+  poner('municipio', municipio);
+  if(nif) document.getElementById('don-persona').value = /^[0-9XYZKLM]/.test(nif) ? 'F' : 'J';
+};
+async function cargarSelectorDonante(){
+  await loadSponsors();
+  const sel = document.getElementById('don-sel');
+  const actual = sel.value;
+  sel.length = 1;
+  sponsorsCache.forEach(p => {
+    const com = p.nombreComercial && p.nombreComercial !== p.nombre ? ` (${p.nombreComercial})` : '';
+    sel.add(new Option((p.nombre || p.nombreComercial || '') + com, p.id));
+  });
+  sel.value = actual;
+}
+
 async function loadDonaciones(){
+  cargarSelectorDonante();
   const cont = document.getElementById('donaciones-lista');
   try{
     const cfg = await getDoc(doc(db, 'contadores', 'config_donaciones'));
@@ -3334,6 +3364,7 @@ window.guardarDonacion = async function(){
   }finally{ btn.disabled = false; }
 };
 window.limpiarDonacion = function(){
+  document.getElementById('don-sel').value = '';
   ['nombre','nif','direccion','cp','municipio','fecha','importe','bien','documento'].forEach(k => { const el = document.getElementById('don-' + k); el.value = ''; el.classList.remove('field-error'); });
 };
 window.eliminarDonacion = async function(id){
