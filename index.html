@@ -917,7 +917,7 @@
       </div>
     </div>
     <div style="display:flex; align-items:center; gap:18px;">
-      <span style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:#FFFFFF; opacity:0.55; letter-spacing:0.05em; background:rgba(255,255,255,0.08); padding:3px 8px; border-radius:4px;">v032</span>
+      <span style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:#FFFFFF; opacity:0.55; letter-spacing:0.05em; background:rgba(255,255,255,0.08); padding:3px 8px; border-radius:4px;">v033</span>
       <span class="conn-status" id="conn-status-pill" title="Comprobando sincronización…"><span class="conn-dot" id="conn-dot"></span><span id="conn-text">Comprobando…</span><span class="sync-count" id="sync-count"></span></span>
       <button class="welcome-reopen-btn" id="update-check-btn" onclick="buscarActualizacion()" title="Buscar una versión nueva de la app">
         <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
@@ -1390,6 +1390,10 @@
             <div class="field"><label for="pl-factura-cuerpo">Mensaje</label><textarea id="pl-factura-cuerpo" rows="12" style="width:100%; font:inherit; padding:10px; border:1.5px solid var(--paper-line); border-radius:8px; background:var(--card); color:var(--ink); resize:vertical;"></textarea></div>
             <p class="card-hint">Se rellenan solos: <code>{{nombre}}</code> (nombre comercial), <code>{{numero}}</code> (Nº de factura), <code>{{concepto}}</code>, <code>{{importe}}</code> (total con €), <code>{{exencion}}</code> (texto de exención, si lo hay) y <code>{{iban}}</code>.</p>
 
+            <p class="section-label" style="margin-top:22px;">Recordatorio de cobro (WhatsApp)</p>
+            <div class="field"><label for="pl-reclamacion-cuerpo">Mensaje</label><textarea id="pl-reclamacion-cuerpo" rows="14" style="width:100%; font:inherit; padding:10px; border:1.5px solid var(--paper-line); border-radius:8px; background:var(--card); color:var(--ink); resize:vertical;"></textarea></div>
+            <p class="card-hint">Se rellenan solos los mismos datos que en la factura, además de <code>{{fecha}}</code>.</p>
+
             <p class="section-label" style="margin-top:22px;">Patrocinio (correo y WhatsApp)</p>
             <div class="field"><label for="pl-patrocinio-asunto">Asunto del correo</label><input type="text" id="pl-patrocinio-asunto"></div>
             <div class="field"><label for="pl-patrocinio-cuerpo">Mensaje (el mismo para correo y WhatsApp)</label><textarea id="pl-patrocinio-cuerpo" rows="14" style="width:100%; font:inherit; padding:10px; border:1.5px solid var(--paper-line); border-radius:8px; background:var(--card); color:var(--ink); resize:vertical;"></textarea></div>
@@ -1497,10 +1501,17 @@
 <!-- Modal envío de factura por WhatsApp -->
 <div class="modal-overlay" id="inv-wa-modal">
   <div class="modal-box" style="max-width:600px;">
-    <h3>Enviar factura por WhatsApp <span id="iwa-numero" class="sp-mono" style="font-size:14px; color:var(--gold-deep);"></span></h3>
+    <h3>WhatsApp · factura <span id="iwa-numero" class="sp-mono" style="font-size:14px; color:var(--gold-deep);"></span></h3>
+    <div class="field"><label for="iwa-tipo">Tipo de mensaje</label>
+      <select id="iwa-tipo" onchange="iwaPintarTexto()">
+        <option value="factura">Envío de la factura</option>
+        <option value="reclamacion">Recordatorio de cobro</option>
+      </select>
+      <p class="card-hint" id="iwa-ultimo" style="margin:6px 0 0;"></p>
+    </div>
     <div class="field"><label for="iwa-tel">Teléfono móvil</label><input type="text" id="iwa-tel"></div>
     <div class="field"><label for="iwa-body">Mensaje</label><textarea id="iwa-body" rows="10" style="width:100%; font:inherit; padding:10px; border:1.5px solid var(--paper-line); border-radius:8px; background:var(--card); color:var(--ink); resize:vertical;"></textarea></div>
-    <p style="font-size:12.5px; color:var(--ink-soft); margin:4px 0 10px;">WhatsApp no permite adjuntar el PDF desde aquí: pulsa <b>1. Descargar PDF</b>, luego <b>2. Abrir WhatsApp</b> y adjunta el archivo descargado en la conversación. La factura se marcará sola como enviada al abrir WhatsApp.</p>
+    <p style="font-size:12.5px; color:var(--ink-soft); margin:4px 0 10px;">WhatsApp no permite adjuntar el PDF desde aquí: pulsa <b>1. Descargar PDF</b>, luego <b>2. Abrir WhatsApp</b> y adjunta el archivo descargado en la conversación. En un recordatorio, el PDF es opcional. La factura se marcará sola como enviada al abrir WhatsApp.</p>
     <div class="actions-row" style="margin-top:8px; flex-wrap:wrap;">
       <button class="btn btn-gold" onclick="iwaDescargarPdf()">1. Descargar PDF</button>
       <button class="btn btn-gold" onclick="iwaAbrirWhatsapp()">2. Abrir WhatsApp</button>
@@ -1864,6 +1875,29 @@ Muchas gracias por su colaboración con nuestra asociación.
 Un saludo,
 Asociación Cultural Reyes Magos de Tejina`
   },
+  reclamacion: {
+    asunto: 'Recordatorio de pago: factura {{numero}} — Asociación Cultural Reyes Magos de Tejina',
+    cuerpo:
+`Hola, {{nombre}}:
+
+Esperamos que todo vaya muy bien. En primer lugar, gracias de corazón por apoyar la San Silvestre 2026: con su colaboración hacemos posible una cita solidaria y muy de Tejina.
+
+Les escribimos para recordarles que, según nuestros registros, sigue pendiente de cobro el patrocinio:
+
+Factura: {{numero}} ({{fecha}})
+Concepto: {{concepto}}
+Importe: {{importe}}
+
+Pueden abonarlo mediante transferencia a:
+{{iban}}
+(Beneficiaria: Asociación Cultural Reyes Magos de Tejina)
+Concepto de la transferencia: factura {{numero}}
+
+Si ya han realizado el pago, disculpen el mensaje; les agradeceríamos que nos enviaran el justificante. Y si tienen cualquier duda, estamos a su disposición.
+
+Un cordial saludo,
+Asociación Cultural Reyes Magos de Tejina`
+  },
   patrocinio: {
     asunto: 'San Silvestre 2026 – Asociación Cultural Reyes Magos de Tejina',
     cuerpo: `¡Hola a todos nuestros colaboradores y patrocinadores!
@@ -1903,7 +1937,7 @@ async function cargarPlantillas(){
     const snap = await getDoc(doc(db, 'contadores', 'plantillas_correo'));
     if(snap.exists()){
       const d = snap.data();
-      ['factura','patrocinio'].forEach(k => {
+      ['factura','reclamacion','patrocinio'].forEach(k => {
         if(d[k]?.asunto) plantillas[k].asunto = d[k].asunto;
         if(d[k]?.cuerpo) plantillas[k].cuerpo = d[k].cuerpo;
       });
@@ -1915,15 +1949,17 @@ function pintarPlantillas(){
   const set = (id, v) => { const el = document.getElementById(id); if(el) el.value = v; };
   set('pl-factura-asunto', plantillas.factura.asunto);
   set('pl-factura-cuerpo', plantillas.factura.cuerpo);
+  set('pl-reclamacion-cuerpo', plantillas.reclamacion.cuerpo);
   set('pl-patrocinio-asunto', plantillas.patrocinio.asunto);
   set('pl-patrocinio-cuerpo', plantillas.patrocinio.cuerpo);
 }
 window.guardarPlantillas = async function(){
   const nuevas = {
     factura:    { asunto: document.getElementById('pl-factura-asunto').value.trim(),    cuerpo: document.getElementById('pl-factura-cuerpo').value.trim() },
+    reclamacion: { asunto: plantillas.reclamacion.asunto, cuerpo: document.getElementById('pl-reclamacion-cuerpo').value.trim() },
     patrocinio: { asunto: document.getElementById('pl-patrocinio-asunto').value.trim(), cuerpo: document.getElementById('pl-patrocinio-cuerpo').value.trim() }
   };
-  if(!nuevas.factura.asunto || !nuevas.factura.cuerpo || !nuevas.patrocinio.asunto || !nuevas.patrocinio.cuerpo){
+  if(!nuevas.factura.asunto || !nuevas.factura.cuerpo || !nuevas.reclamacion.cuerpo || !nuevas.patrocinio.asunto || !nuevas.patrocinio.cuerpo){
     showToast('Ningún asunto ni mensaje puede quedar vacío.', true);
     return;
   }
@@ -2892,6 +2928,7 @@ function valoresFactura(inv){
   return {
     nombre: p.nombreComercial || p.nombre || '',
     numero: inv.numero || '',
+    fecha: formatDate(inv.fecha),
     concepto: textoConceptos(inv),
     importe: `${formatCurrency(inv.total)} €`,
     exencion: inv.textoExencion || '',
@@ -2993,9 +3030,23 @@ window.abrirWhatsappFactura = function(invId){
   invWaCtx = { inv, docId: inv.id };
   document.getElementById('iwa-numero').textContent = inv.numero || '';
   document.getElementById('iwa-tel').value = tel;
-  document.getElementById('iwa-body').value = textoCorreoFactura(inv);
+  const tipo = document.getElementById('iwa-tipo');
+  tipo.querySelector('[value="reclamacion"]').disabled = !!inv.pagada;
+  // Si la factura ya se envió y sigue sin cobrar, se propone el recordatorio
+  tipo.value = (!inv.pagada && inv.estado === 'enviada') ? 'reclamacion' : 'factura';
+  iwaPintarTexto();
+  pintarUltimoRecordatorio(inv);
   document.getElementById('inv-wa-modal').classList.add('show');
 };
+window.iwaPintarTexto = function(){
+  if(!invWaCtx) return;
+  const tipo = document.getElementById('iwa-tipo').value;
+  document.getElementById('iwa-body').value = rellenarPlantilla(plantillas[tipo].cuerpo, valoresFactura(invWaCtx.inv));
+};
+function pintarUltimoRecordatorio(inv){
+  const r = inv.reclamadaEn;
+  document.getElementById('iwa-ultimo').textContent = r ? `Último recordatorio: ${formatDate(r)}` : '';
+}
 window.closeInvWaModal = function(){ document.getElementById('inv-wa-modal').classList.remove('show'); };
 window.iwaDescargarPdf = function(){
   if(!invWaCtx) return;
@@ -3011,6 +3062,14 @@ window.iwaAbrirWhatsapp = async function(){
   const texto = document.getElementById('iwa-body').value;
   window.open(`https://wa.me/${telefonoInternacional(tel).replace('+','')}?text=${encodeURIComponent(texto)}`, '_blank');
   const { inv, docId } = invWaCtx;
+  if(document.getElementById('iwa-tipo').value === 'reclamacion'){
+    const d = new Date(), hoy = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    try{
+      await updateDoc(doc(db, 'facturas', docId), { reclamadaEn: hoy });
+      inv.reclamadaEn = hoy;
+      pintarUltimoRecordatorio(inv);
+    }catch(e){ console.error(e); showToast('No se pudo anotar el recordatorio: ' + e.message, true); }
+  }
   if(inv.estado !== 'enviada'){
     try{
       await guardarEstadoEnvio(docId, 'enviada');
