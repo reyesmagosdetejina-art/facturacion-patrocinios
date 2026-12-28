@@ -917,7 +917,7 @@
       </div>
     </div>
     <div style="display:flex; align-items:center; gap:18px;">
-      <span style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:#FFFFFF; opacity:0.55; letter-spacing:0.05em; background:rgba(255,255,255,0.08); padding:3px 8px; border-radius:4px;">v033</span>
+      <span style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:#FFFFFF; opacity:0.55; letter-spacing:0.05em; background:rgba(255,255,255,0.08); padding:3px 8px; border-radius:4px;">v034</span>
       <span class="conn-status" id="conn-status-pill" title="Comprobando sincronización…"><span class="conn-dot" id="conn-dot"></span><span id="conn-text">Comprobando…</span><span class="sync-count" id="sync-count"></span></span>
       <button class="welcome-reopen-btn" id="update-check-btn" onclick="buscarActualizacion()" title="Buscar una versión nueva de la app">
         <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
@@ -1390,7 +1390,8 @@
             <div class="field"><label for="pl-factura-cuerpo">Mensaje</label><textarea id="pl-factura-cuerpo" rows="12" style="width:100%; font:inherit; padding:10px; border:1.5px solid var(--paper-line); border-radius:8px; background:var(--card); color:var(--ink); resize:vertical;"></textarea></div>
             <p class="card-hint">Se rellenan solos: <code>{{nombre}}</code> (nombre comercial), <code>{{numero}}</code> (Nº de factura), <code>{{concepto}}</code>, <code>{{importe}}</code> (total con €), <code>{{exencion}}</code> (texto de exención, si lo hay) y <code>{{iban}}</code>.</p>
 
-            <p class="section-label" style="margin-top:22px;">Recordatorio de cobro (WhatsApp)</p>
+            <p class="section-label" style="margin-top:22px;">Recordatorio de pago (correo y WhatsApp)</p>
+            <div class="field"><label for="pl-reclamacion-asunto">Asunto del correo</label><input type="text" id="pl-reclamacion-asunto"></div>
             <div class="field"><label for="pl-reclamacion-cuerpo">Mensaje</label><textarea id="pl-reclamacion-cuerpo" rows="14" style="width:100%; font:inherit; padding:10px; border:1.5px solid var(--paper-line); border-radius:8px; background:var(--card); color:var(--ink); resize:vertical;"></textarea></div>
             <p class="card-hint">Se rellenan solos los mismos datos que en la factura, además de <code>{{fecha}}</code>.</p>
 
@@ -1480,11 +1481,18 @@
 <!-- Modal envío de factura por email (manual) -->
 <div class="modal-overlay" id="inv-email-modal">
   <div class="modal-box" style="max-width:640px;">
-    <h3>Enviar factura por email <span id="iem-numero" class="sp-mono" style="font-size:14px; color:var(--gold-deep);"></span></h3>
+    <h3>Correo · factura <span id="iem-numero" class="sp-mono" style="font-size:14px; color:var(--gold-deep);"></span></h3>
+    <div class="field"><label for="iem-tipo">Tipo de mensaje</label>
+      <select id="iem-tipo" onchange="iemPintarTexto()">
+        <option value="factura">Envío de la factura</option>
+        <option value="reclamacion">Recordatorio de pago</option>
+      </select>
+      <p class="card-hint" id="iem-ultimo" style="margin:6px 0 0;"></p>
+    </div>
     <div class="field"><label for="iem-to">Para</label><input type="text" id="iem-to"></div>
     <div class="field"><label for="iem-subject">Asunto</label><input type="text" id="iem-subject"></div>
     <div class="field"><label for="iem-body">Mensaje</label><textarea id="iem-body" rows="9" style="width:100%; font:inherit; padding:10px; border:1.5px solid var(--paper-line); border-radius:8px; background:var(--card); color:var(--ink); resize:vertical;"></textarea></div>
-    <p style="font-size:12.5px; color:var(--ink-soft); margin:4px 0 10px;">El PDF no se puede adjuntar solo: pulsa <b>1. Descargar PDF</b>, luego <b>2. Abrir en Gmail</b> y adjunta el archivo descargado antes de enviar. La factura se marcará sola como enviada al abrir el correo.</p>
+    <p style="font-size:12.5px; color:var(--ink-soft); margin:4px 0 10px;">El PDF no se puede adjuntar solo: pulsa <b>1. Descargar PDF</b>, luego <b>2. Abrir en Gmail</b> y adjunta el archivo descargado antes de enviar. En un recordatorio, el PDF es opcional. La factura se marcará sola como enviada al abrir el correo.</p>
     <div class="actions-row" style="margin-top:8px; flex-wrap:wrap;">
       <button class="btn btn-gold" onclick="iemDescargarPdf()">1. Descargar PDF</button>
       <button class="btn btn-gold" onclick="iemAbrirGmail()">2. Abrir en Gmail</button>
@@ -1505,7 +1513,7 @@
     <div class="field"><label for="iwa-tipo">Tipo de mensaje</label>
       <select id="iwa-tipo" onchange="iwaPintarTexto()">
         <option value="factura">Envío de la factura</option>
-        <option value="reclamacion">Recordatorio de cobro</option>
+        <option value="reclamacion">Recordatorio de pago</option>
       </select>
       <p class="card-hint" id="iwa-ultimo" style="margin:6px 0 0;"></p>
     </div>
@@ -1949,6 +1957,7 @@ function pintarPlantillas(){
   const set = (id, v) => { const el = document.getElementById(id); if(el) el.value = v; };
   set('pl-factura-asunto', plantillas.factura.asunto);
   set('pl-factura-cuerpo', plantillas.factura.cuerpo);
+  set('pl-reclamacion-asunto', plantillas.reclamacion.asunto);
   set('pl-reclamacion-cuerpo', plantillas.reclamacion.cuerpo);
   set('pl-patrocinio-asunto', plantillas.patrocinio.asunto);
   set('pl-patrocinio-cuerpo', plantillas.patrocinio.cuerpo);
@@ -1956,10 +1965,10 @@ function pintarPlantillas(){
 window.guardarPlantillas = async function(){
   const nuevas = {
     factura:    { asunto: document.getElementById('pl-factura-asunto').value.trim(),    cuerpo: document.getElementById('pl-factura-cuerpo').value.trim() },
-    reclamacion: { asunto: plantillas.reclamacion.asunto, cuerpo: document.getElementById('pl-reclamacion-cuerpo').value.trim() },
+    reclamacion: { asunto: document.getElementById('pl-reclamacion-asunto').value.trim(), cuerpo: document.getElementById('pl-reclamacion-cuerpo').value.trim() },
     patrocinio: { asunto: document.getElementById('pl-patrocinio-asunto').value.trim(), cuerpo: document.getElementById('pl-patrocinio-cuerpo').value.trim() }
   };
-  if(!nuevas.factura.asunto || !nuevas.factura.cuerpo || !nuevas.reclamacion.cuerpo || !nuevas.patrocinio.asunto || !nuevas.patrocinio.cuerpo){
+  if(!nuevas.factura.asunto || !nuevas.factura.cuerpo || !nuevas.reclamacion.asunto || !nuevas.reclamacion.cuerpo || !nuevas.patrocinio.asunto || !nuevas.patrocinio.cuerpo){
     showToast('Ningún asunto ni mensaje puede quedar vacío.', true);
     return;
   }
@@ -2945,9 +2954,37 @@ function abrirModalEmailFactura(inv, docId, desdeFormulario){
   invEmailCtx = { inv, docId, desdeFormulario };
   document.getElementById('iem-numero').textContent = inv.numero || '';
   document.getElementById('iem-to').value = inv.patrocinador.email;
-  document.getElementById('iem-subject').value = rellenarPlantilla(plantillas.factura.asunto, valoresFactura(inv));
-  document.getElementById('iem-body').value = textoCorreoFactura(inv);
+  prepararTipo('iem-tipo', inv);
+  iemPintarTexto();
+  pintarUltimoRecordatorio('iem-ultimo', inv);
   document.getElementById('inv-email-modal').classList.add('show');
+}
+// Si la factura ya se envió y sigue sin cobrar, se propone el recordatorio
+function prepararTipo(selectId, inv){
+  const tipo = document.getElementById(selectId);
+  tipo.querySelector('[value="reclamacion"]').disabled = !!inv.pagada;
+  tipo.value = (!inv.pagada && inv.estado === 'enviada') ? 'reclamacion' : 'factura';
+}
+window.iemPintarTexto = function(){
+  if(!invEmailCtx) return;
+  const pl = plantillas[document.getElementById('iem-tipo').value];
+  const v = valoresFactura(invEmailCtx.inv);
+  document.getElementById('iem-subject').value = rellenarPlantilla(pl.asunto, v);
+  document.getElementById('iem-body').value = rellenarPlantilla(pl.cuerpo, v);
+};
+function pintarUltimoRecordatorio(elId, inv){
+  document.getElementById(elId).textContent = inv.reclamadaEn ? `Último recordatorio (correo o WhatsApp): ${formatDate(inv.reclamadaEn)}` : '';
+}
+async function anotarRecordatorio(inv, docId, elId){
+  const d = new Date(), hoy = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  try{
+    await updateDoc(doc(db, 'facturas', docId), { reclamadaEn: hoy });
+    inv.reclamadaEn = hoy;
+    pintarUltimoRecordatorio(elId, inv);
+  }catch(e){ console.error(e); showToast('No se pudo anotar el recordatorio: ' + e.message, true); }
+}
+function anotarSiRecordatorioCorreo(){
+  if(invEmailCtx && document.getElementById('iem-tipo').value === 'reclamacion') anotarRecordatorio(invEmailCtx.inv, invEmailCtx.docId, 'iem-ultimo');
 }
 window.closeInvEmailModal = function(){ document.getElementById('inv-email-modal').classList.remove('show'); };
 
@@ -3030,12 +3067,9 @@ window.abrirWhatsappFactura = function(invId){
   invWaCtx = { inv, docId: inv.id };
   document.getElementById('iwa-numero').textContent = inv.numero || '';
   document.getElementById('iwa-tel').value = tel;
-  const tipo = document.getElementById('iwa-tipo');
-  tipo.querySelector('[value="reclamacion"]').disabled = !!inv.pagada;
-  // Si la factura ya se envió y sigue sin cobrar, se propone el recordatorio
-  tipo.value = (!inv.pagada && inv.estado === 'enviada') ? 'reclamacion' : 'factura';
+  prepararTipo('iwa-tipo', inv);
   iwaPintarTexto();
-  pintarUltimoRecordatorio(inv);
+  pintarUltimoRecordatorio('iwa-ultimo', inv);
   document.getElementById('inv-wa-modal').classList.add('show');
 };
 window.iwaPintarTexto = function(){
@@ -3043,10 +3077,6 @@ window.iwaPintarTexto = function(){
   const tipo = document.getElementById('iwa-tipo').value;
   document.getElementById('iwa-body').value = rellenarPlantilla(plantillas[tipo].cuerpo, valoresFactura(invWaCtx.inv));
 };
-function pintarUltimoRecordatorio(inv){
-  const r = inv.reclamadaEn;
-  document.getElementById('iwa-ultimo').textContent = r ? `Último recordatorio: ${formatDate(r)}` : '';
-}
 window.closeInvWaModal = function(){ document.getElementById('inv-wa-modal').classList.remove('show'); };
 window.iwaDescargarPdf = function(){
   if(!invWaCtx) return;
@@ -3063,12 +3093,7 @@ window.iwaAbrirWhatsapp = async function(){
   window.open(`https://wa.me/${telefonoInternacional(tel).replace('+','')}?text=${encodeURIComponent(texto)}`, '_blank');
   const { inv, docId } = invWaCtx;
   if(document.getElementById('iwa-tipo').value === 'reclamacion'){
-    const d = new Date(), hoy = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-    try{
-      await updateDoc(doc(db, 'facturas', docId), { reclamadaEn: hoy });
-      inv.reclamadaEn = hoy;
-      pintarUltimoRecordatorio(inv);
-    }catch(e){ console.error(e); showToast('No se pudo anotar el recordatorio: ' + e.message, true); }
+    await anotarRecordatorio(inv, docId, 'iwa-ultimo');
   }
   if(inv.estado !== 'enviada'){
     try{
@@ -3102,12 +3127,14 @@ window.iemAbrirGmail = function(){
   const bo = encodeURIComponent(document.getElementById('iem-body').value);
   window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${to}&su=${su}&body=${bo}`, '_blank');
   marcarEnviadaAlAbrirCorreo();
+  anotarSiRecordatorioCorreo();
 };
 window.iemAbrirMailto = function(){
   const to = document.getElementById('iem-to').value.trim();
   const su = encodeURIComponent(document.getElementById('iem-subject').value);
   const bo = encodeURIComponent(document.getElementById('iem-body').value);
   marcarEnviadaAlAbrirCorreo();
+  anotarSiRecordatorioCorreo();
   window.location.href = `mailto:${to}?subject=${su}&body=${bo}`;
 };
 window.iemCopiar = function(){
